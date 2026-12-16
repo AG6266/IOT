@@ -1,0 +1,301 @@
+SLIP 8
+
+
+Q. 1 Write a Java Program to implement State Pattern for Gumball Machine.
+Create instance variable that holds current state from there, we just need to handle all actions, behaviors and state transition that can happen
+
+
+Complete Java Program (GumballMachineTest.java)
+
+// 1. State Interface defining all possible actions
+interface State {
+    void insertQuarter();
+    void ejectQuarter();
+    void turnCrank();
+    void dispense();
+}
+
+// 2. Context Class: GumballMachine
+class GumballMachine {
+    // All possible state instances
+    State soldOutState;
+    State noQuarterState;
+    State hasQuarterState;
+    State soldState;
+
+    // Instance variable holding the CURRENT state
+    State state;
+    int count = 0;
+
+    public GumballMachine(int numberGumballs) {
+        soldOutState = new SoldOutState(this);
+        noQuarterState = new NoQuarterState(this);
+        hasQuarterState = new HasQuarterState(this);
+        soldState = new SoldState(this);
+
+        this.count = numberGumballs;
+        if (numberGumballs > 0) {
+            state = noQuarterState;
+        } else {
+            state = soldOutState;
+        }
+    }
+
+    // Actions delegated to the current state
+    public void insertQuarter() {
+        state.insertQuarter();
+    }
+
+    public void ejectQuarter() {
+        state.ejectQuarter();
+    }
+
+    public void turnCrank() {
+        state.turnCrank();
+        state.dispense(); // Automatically called after turning crank
+    }
+
+    // Method to transition to a new state
+    public void setState(State state) {
+        this.state = state;
+    }
+
+    public void releaseBall() {
+        System.out.println("A gumball comes rolling out the slot...");
+        if (count > 0) {
+            count = count - 1;
+        }
+    }
+
+    public int getCount() {
+        return count;
+    }
+
+    // Getters for each state object
+    public State getSoldOutState() { return soldOutState; }
+    public State getNoQuarterState() { return noQuarterState; }
+    public State getHasQuarterState() { return hasQuarterState; }
+    public State getSoldState() { return soldState; }
+
+    @Override
+    public String toString() {
+        return "\n[Gumball Machine Status | Inventory: " + count + " gumballs | Current State: " 
+                + state.getClass().getSimpleName() + "]\n";
+    }
+}
+
+// 3. Concrete State 1: NoQuarterState
+class NoQuarterState implements State {
+    GumballMachine gumballMachine;
+
+    public NoQuarterState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+
+    @Override
+    public void insertQuarter() {
+        System.out.println("You inserted a quarter.");
+        gumballMachine.setState(gumballMachine.getHasQuarterState());
+    }
+
+    @Override
+    public void ejectQuarter() {
+        System.out.println("You haven't inserted a quarter.");
+    }
+
+    @Override
+    public void turnCrank() {
+        System.out.println("You turned, but there's no quarter.");
+    }
+
+    @Override
+    public void dispense() {
+        System.out.println("You need to pay first.");
+    }
+}
+
+// 4. Concrete State 2: HasQuarterState
+class HasQuarterState implements State {
+    GumballMachine gumballMachine;
+
+    public HasQuarterState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+
+    @Override
+    public void insertQuarter() {
+        System.out.println("You can't insert another quarter.");
+    }
+
+    @Override
+    public void ejectQuarter() {
+        System.out.println("Quarter returned.");
+        gumballMachine.setState(gumballMachine.getNoQuarterState());
+    }
+
+    @Override
+    public void turnCrank() {
+        System.out.println("You turned the crank...");
+        gumballMachine.setState(gumballMachine.getSoldState());
+    }
+
+    @Override
+    public void dispense() {
+        System.out.println("No gumball dispensed.");
+    }
+}
+
+// 5. Concrete State 3: SoldState
+class SoldState implements State {
+    GumballMachine gumballMachine;
+
+    public SoldState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+
+    @Override
+    public void insertQuarter() {
+        System.out.println("Please wait, we're already giving you a gumball.");
+    }
+
+    @Override
+    public void ejectQuarter() {
+        System.out.println("Sorry, you already turned the crank.");
+    }
+
+    @Override
+    public void turnCrank() {
+        System.out.println("Turning twice doesn't get you another gumball!");
+    }
+
+    @Override
+    public void dispense() {
+        gumballMachine.releaseBall();
+        if (gumballMachine.getCount() > 0) {
+            gumballMachine.setState(gumballMachine.getNoQuarterState());
+        } else {
+            System.out.println("Oops, out of gumballs!");
+            gumballMachine.setState(gumballMachine.getSoldOutState());
+        }
+    }
+}
+
+// 6. Concrete State 4: SoldOutState
+class SoldOutState implements State {
+    GumballMachine gumballMachine;
+
+    public SoldOutState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+
+    @Override
+    public void insertQuarter() {
+        System.out.println("You can't insert a quarter, the machine is sold out.");
+    }
+
+    @Override
+    public void ejectQuarter() {
+        System.out.println("You can't eject, you haven't inserted a quarter yet.");
+    }
+
+    @Override
+    public void turnCrank() {
+        System.out.println("You turned, but there are no gumballs.");
+    }
+
+    @Override
+    public void dispense() {
+        System.out.println("No gumball dispensed.");
+    }
+}
+
+// 7. Main Driver Class
+public class GumballMachineTest {
+    public static void main(String[] args) {
+        // Initialize machine with 2 gumballs
+        GumballMachine gumballMachine = new GumballMachine(2);
+        System.out.println(gumballMachine);
+
+        // Purchase 1
+        gumballMachine.insertQuarter();
+        gumballMachine.turnCrank();
+        System.out.println(gumballMachine);
+
+        // Test ejecting quarter
+        gumballMachine.insertQuarter();
+        gumballMachine.ejectQuarter();
+        gumballMachine.turnCrank();
+        System.out.println(gumballMachine);
+
+        // Purchase 2 (causes machine to become Sold Out)
+        gumballMachine.insertQuarter();
+        gumballMachine.turnCrank();
+        System.out.println(gumballMachine);
+
+        // Try inserting quarter when Sold Out
+        gumballMachine.insertQuarter();
+    }
+}
+
+
+Expected Output
+
+[Gumball Machine Status | Inventory: 2 gumballs | Current State: NoQuarterState]
+You inserted a quarter.
+You turned the crank...
+A gumball comes rolling out the slot...
+
+[Gumball Machine Status | Inventory: 1 gumballs | Current State: NoQuarterState]
+You inserted a quarter.
+Quarter returned.
+You turned, but there's no quarter.
+
+[Gumball Machine Status | Inventory: 1 gumballs | Current State: NoQuarterState]
+You inserted a quarter.
+You turned the crank...
+A gumball comes rolling out the slot...
+Oops, out of gumballs!
+
+[Gumball Machine Status | Inventory: 0 gumballs | Current State: SoldOutState]
+You can't insert a quarter, the machine is sold out.
+
+
+
+Q.2 Start Raspberry Pi and execute various Linux commands in command terminal window: ls, cd, touch, mv, rm, man, mkdir, rmdir, tar, gzip, cat, more, less, ps, sudo, cron, chown, chgrp, pingetc.
+
+
+# 1. Directory & File Operations
+mkdir test_dir
+cd test_dir
+touch file1.txt file2.txt
+ls -l
+mv file1.txt renamed_file.txt
+rm file2.txt
+
+# 2. Viewing & Help
+echo "Hello Raspberry Pi IoT Practical" > renamed_file.txt
+cat renamed_file.txt
+more renamed_file.txt
+less renamed_file.txt
+man ls
+
+# 3. Archiving & Compression
+tar -cvf archive.tar renamed_file.txt
+gzip archive.tar
+ls -l
+gunzip archive.tar.gz
+tar -xvf archive.tar
+
+# 4. Permissions, Processes, Scheduling & Network
+sudo chown pi renamed_file.txt
+sudo chgrp pi renamed_file.txt
+ls -l renamed_file.txt
+ps
+crontab -l
+ping -c 4 8.8.8.8
+
+# 5. Cleanup
+cd ..
+rm -rf test_dir
+mkdir temp_empty && rmdir temp_empty
+
