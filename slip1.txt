@@ -1,0 +1,140 @@
+SLIP 1
+
+Q.1 Write a Java Program to implement I/O Decorator for converting uppercase letters to lower case letters. 
+
+
+1. Decorator Class (LowerCaseInputStream.java)
+
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+
+public class LowerCaseInputStream extends FilterInputStream {
+
+    // Constructor passes the InputStream to the superclass (FilterInputStream)
+    public LowerCaseInputStream(InputStream in) {
+        super(in);
+    }
+
+    // Override read() for single byte/character reading
+    @Override
+    public int read() throws IOException {
+        int c = super.read();
+        return (c == -1 ? c : Character.toLowerCase((char) c));
+    }
+
+    // Override read(byte[], int, int) for reading chunks/arrays of bytes
+    @Override
+    public int read(byte[] b, int offset, int len) throws IOException {
+        int result = super.read(b, offset, len);
+        for (int i = offset; i < offset + result; i++) {
+            b[i] = (byte) Character.toLowerCase((char) b[i]);
+        }
+        return result;
+    }
+}
+
+
+2. Driver / Main Class (DecoratorTest.java)
+
+import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+
+public class DecoratorTest {
+    public static void main(String[] args) {
+        String sampleText = "HELLO WORLD! THIS IS A DECORATOR PATTERN EXAMPLE IN JAVA.";
+        int c;
+
+        try {
+            // Wrap ByteArrayInputStream with BufferedInputStream, 
+            // and then wrap that with our custom LowerCaseInputStream decorator
+            InputStream in = new LowerCaseInputStream(
+                                new BufferedInputStream(
+                                    new ByteArrayInputStream(sampleText.getBytes())
+                                )
+                             );
+
+            System.out.println("Original Text: " + sampleText);
+            System.out.print("Decorated Output: ");
+
+            while ((c = in.read()) >= 0) {
+                System.out.print((char) c);
+            }
+            System.out.println();
+
+            in.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+
+
+Q.2 Write a program to sense the available networks using Arduino
+
+
+Arduino Wi-Fi Network Scanner Code (for ESP8266 / NodeMCU)
+
+#include <ESP8266WiFi.h>
+
+void setup() {
+  // Initialize Serial Monitor at 115200 baud rate
+  Serial.begin(115200);
+  Serial.println();
+
+  // Set Wi-Fi to station mode and disconnect from any previously connected AP
+  WiFi.mode(WIFI_STA);
+  WiFi.disconnect();
+  delay(100);
+
+  Serial.println("Setup done. Starting Wi-Fi scan...");
+}
+
+void loop() {
+  Serial.println("\nScanning for available networks...");
+
+  // WiFi.scanNetworks() returns the number of networks found
+  int n = WiFi.scanNetworks();
+  Serial.println("Scan complete.");
+
+  if (n == 0) {
+    Serial.println("No networks found.");
+  } else {
+    Serial.print(n);
+    Serial.println(" networks found:");
+
+    for (int i = 0; i < n; ++i) {
+      // Print SSID (Network Name) and RSSI (Signal Strength) for each network
+      Serial.print(i + 1);
+      Serial.print(": ");
+      Serial.print(WiFi.SSID(i));
+      Serial.print(" (");
+      Serial.print(WiFi.RSSI(i));
+      Serial.print(" dBm)");
+
+      // Check if the network is open or password-protected
+      Serial.println((WiFi.encryptionType(i) == ENC_TYPE_NONE) ? " [Open]" : " [Encrypted]");
+      delay(10);
+    }
+  }
+
+  // Wait 5 seconds before scanning again
+  delay(5000);
+}
+
+
+
+Expected Serial Monitor Output
+
+text
+Setup done. Starting Wi-Fi scan...
+
+Scanning for available networks...
+Scan complete.
+3 networks found:
+1: College_WiFi (-54 dBm) [Encrypted]
+2: Lab_Router_5G (-68 dBm) [Encrypted]
+3: Guest_Network (-81 dBm) [Open]
