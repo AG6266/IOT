@@ -1,0 +1,351 @@
+SLIP 11  
+
+
+Q.1 Write a java program to implement Adapter pattern to design Heart Model to Beat Model
+
+
+Complete Java Program (HeartToBeatAdapterTest.java)
+
+
+// 1. Target Interface: BeatModelInterface (what the DJ Controller / Client expects)
+interface BeatModelInterface {
+    void initialize();
+    void on();
+    void off();
+    void setBPM(int bpm);
+    int getBPM();
+}
+
+// 2. Adaptee Interface & Concrete Class: HeartModel (existing incompatible class)
+interface HeartModelInterface {
+    int getHeartRate();
+    void startBeating();
+    void stopBeating();
+}
+
+class HeartModel implements HeartModelInterface {
+    private int heartRate = 72; // Normal resting heart rate in BPM
+
+    @Override
+    public int getHeartRate() {
+        return heartRate;
+    }
+
+    @Override
+    public void startBeating() {
+        System.out.println("Heart started beating at " + heartRate + " BPM.");
+    }
+
+    @Override
+    public void stopBeating() {
+        System.out.println("Heart stopped beating.");
+    }
+}
+
+// 3. Adapter Class: Adapts HeartModelInterface to BeatModelInterface
+class HeartAdapter implements BeatModelInterface {
+    private HeartModelInterface heart;
+
+    // Constructor takes the Adaptee (HeartModel)
+    public HeartAdapter(HeartModelInterface heart) {
+        this.heart = heart;
+    }
+
+    @Override
+    public void initialize() {
+        System.out.println("HeartAdapter: Initializing heart monitor...");
+    }
+
+    @Override
+    public void on() {
+        heart.startBeating();
+    }
+
+    @Override
+    public void off() {
+        heart.stopBeating();
+    }
+
+    // A human heart rate cannot be arbitrarily set like a DJ beat machine
+    @Override
+    public void setBPM(int bpm) {
+        System.out.println("HeartAdapter: Cannot manually override human heart rate to " + bpm + " BPM!");
+    }
+
+    // Maps BeatModel's getBPM() to HeartModel's getHeartRate()
+    @Override
+    public int getBPM() {
+        return heart.getHeartRate();
+    }
+}
+
+// 4. Client Class: BeatController / DJ View that works only with BeatModelInterface
+class BeatDisplayClient {
+    private BeatModelInterface model;
+
+    public BeatDisplayClient(BeatModelInterface model) {
+        this.model = model;
+    }
+
+    public void displayBeatStats() {
+        model.initialize();
+        model.on();
+        System.out.println("Current Beats Per Minute (BPM): " + model.getBPM());
+        model.setBPM(120); // Attempt to change BPM
+        model.off();
+    }
+}
+
+// 5. Main Driver Class
+public class HeartToBeatAdapterTest {
+    public static void main(String[] args) {
+        // Create the Adaptee (HeartModel)
+        HeartModelInterface heartModel = new HeartModel();
+
+        // Wrap HeartModel inside HeartAdapter so it looks like a BeatModelInterface
+        BeatModelInterface beatModelAdapter = new HeartAdapter(heartModel);
+
+        // Pass the adapted model to the Client
+        BeatDisplayClient client = new BeatDisplayClient(beatModelAdapter);
+        client.displayBeatStats();
+    }
+}
+
+
+Expected Output
+
+HeartAdapter: Initializing heart monitor...
+Heart started beating at 72 BPM.
+Current Beats Per Minute (BPM): 72
+HeartAdapter: Cannot manually override human heart rate to 120 BPM!
+Heart stopped beating.
+
+
+Q.2 Run some python programs on Pi like
+a) Light an LED through Python program
+b) Get input from two switches and switch on corresponding LEDs
+c) Flash an LED at a given on time and off time cycle, where the two times are taken from a file
+
+
+
+a) Light an LED through Python program (led_on.py)
+
+Circuit Connections:
+• LED Anode (+, longer leg) → GPIO 17 (Physical Pin 11) through a 220Ω / 330Ω resistor
+• LED Cathode (-, shorter leg) → GND (Physical Pin 6 or 9)
+
+
+import RPi.GPIO as GPIO
+import time
+
+LED_PIN = 17
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+GPIO.setup(LED_PIN, GPIO.OUT)
+
+try:
+    print("Turning LED ON for 5 seconds...")
+    GPIO.output(LED_PIN, GPIO.HIGH)
+    time.sleep(5)
+    
+    print("Turning LED OFF...")
+    GPIO.output(LED_PIN, GPIO.LOW)
+finally:
+    GPIO.cleanup()  # Reset GPIO pins safely
+
+
+
+b) Get input from two switches and switch on corresponding LEDs (two_switches_leds.py)
+
+Circuit Connections (using internal Pull-Up resistors):
+• Switch 1: One leg → GPIO 2 (Physical Pin 3), Other leg → GND
+• Switch 2: One leg → GPIO 3 (Physical Pin 5), Other leg → GND
+• LED 1: Anode (+) → GPIO 17 (Physical Pin 11) via 220Ω resistor, Cathode (-) → GND
+• LED 2: Anode (+) → GPIO 27 (Physical Pin 13) via 220Ω resistor, Cathode (-) → GND
+
+
+import RPi.GPIO as GPIO
+import time
+
+SWITCH_1 = 2
+SWITCH_2 = 3
+LED_1 = 17
+LED_2 = 27
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+
+# Configure switches as INPUT with internal pull-up resistors (LOW when pressed)
+GPIO.setup(SWITCH_1, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+GPIO.setup(SWITCH_2, GPIO.IN, pull_up_down=GPIO.PUD_UP)
+
+# Configure LEDs as OUTPUT
+GPIO.setup(LED_1, GPIO.OUT)
+GPIO.setup(LED_2, GPIO.OUT)
+
+print("Press Switch 1 or Switch 2 (Press Ctrl+C to exit)...")
+
+try:
+    while True:
+        # Read switch states (GPIO.LOW means switch is pressed)
+        if GPIO.input(SWITCH_1) == GPIO.LOW:
+            GPIO.output(LED_1, GPIO.HIGH)
+            print("Switch 1 Pressed -> LED 1 ON")
+        else:
+            GPIO.output(LED_1, GPIO.LOW)
+
+        if GPIO.input(SWITCH_2) == GPIO.LOW:
+            GPIO.output(LED_2, GPIO.HIGH)
+            print("Switch 2 Pressed -> LED 2 ON")
+        else:
+            GPIO.output(LED_2, GPIO.LOW)
+
+        time.sleep(0.1)  # Small debounce delay
+except KeyboardInterrupt:
+    print("\nProgram stopped by user.")
+finally:
+    GPIO.cleanup()
+
+
+
+c) Flash an LED at a given ON time and OFF time taken from a file (led_blink_file.py)
+
+First, create a configuration file named timing.txt in the same folder containing the ON time and OFF time in seconds (e.g., 1.5 seconds ON, 0.5 seconds OFF):
+
+
+cat > timing.txt << EOF
+1.5
+0.5
+EOF
+
+
+Now create and run led_blink_file.py:
+
+import RPi.GPIO as GPIO
+import time
+
+LED_PIN = 17
+FILENAME = "timing.txt"
+
+GPIO.setmode(GPIO.BCM)
+GPIO.setwarnings(False)
+GPIO.setup(LED_PIN, GPIO.OUT)
+
+try:
+    # Read ON and OFF durations from the file
+    with open(FILENAME, "r") as file:
+        lines = file.readlines()
+        on_time = float(lines[0].strip())
+        off_time = float(lines[1].strip())
+
+    print(f"Flashing LED with ON time = {on_time}s and OFF time = {off_time}s (Press Ctrl+C to stop)...")
+
+    while True:
+        GPIO.output(LED_PIN, GPIO.HIGH)
+        print("LED ON")
+        time.sleep(on_time)
+
+        GPIO.output(LED_PIN, GPIO.LOW)
+        print("LED OFF")
+        time.sleep(off_time)
+
+except FileNotFoundError:
+    print(f"Error: '{FILENAME}' not found. Please create it first.")
+except KeyboardInterrupt:
+    print("\nBlinking stopped by user.")
+finally:
+    GPIO.cleanup()
+
+
+_________________________________________________________________________________________________________________________________________________________________
+
+
+          
+                                    SLIP 12
+
+
+Q.1 Write a Java Program to implement Decorator Pattern for interface Car to define the assemble() method and then decorate it to Sports car and Luxury Car
+
+
+Complete Java Program (CarDecoratorTest.java)
+
+
+// 1. Component Interface
+interface Car {
+    void assemble();
+}
+
+// 2. Concrete Component: BasicCar
+class BasicCar implements Car {
+    @Override
+    public void assemble() {
+        System.out.print("Basic Car.");
+    }
+}
+
+// 3. Abstract Decorator Class
+abstract class CarDecorator implements Car {
+    protected Car car; // Composition: holds reference to the wrapped Car object
+
+    public CarDecorator(Car c) {
+        this.car = c;
+    }
+
+    @Override
+    public void assemble() {
+        this.car.assemble();
+    }
+}
+
+// 4. Concrete Decorator 1: SportsCar
+class SportsCar extends CarDecorator {
+    public SportsCar(Car c) {
+        super(c);
+    }
+
+    @Override
+    public void assemble() {
+        super.assemble();
+        System.out.print(" Adding features of Sports Car.");
+    }
+}
+
+// 5. Concrete Decorator 2: LuxuryCar
+class LuxuryCar extends CarDecorator {
+    public LuxuryCar(Car c) {
+        super(c);
+    }
+
+    @Override
+    public void assemble() {
+        super.assemble();
+        System.out.print(" Adding features of Luxury Car.");
+    }
+}
+
+// 6. Main Driver Class
+public class CarDecoratorTest {
+    public static void main(String[] args) {
+        // 1. Assemble a Sports Car (BasicCar wrapped with SportsCar)
+        System.out.println("--- Assembling Sports Car ---");
+        Car sportsCar = new SportsCar(new BasicCar());
+        sportsCar.assemble();
+        System.out.println("\n");
+
+        // 2. Assemble a Luxury Car (BasicCar wrapped with LuxuryCar)
+        System.out.println("--- Assembling Luxury Car ---");
+        Car luxuryCar = new LuxuryCar(new BasicCar());
+        luxuryCar.assemble();
+        System.out.println("\n");
+
+        // 3. Assemble a Car with BOTH Sports and Luxury features (Nested Decorators)
+        System.out.println("--- Assembling Sports + Luxury Car ---");
+        Car sportsLuxuryCar = new SportsCar(new LuxuryCar(new BasicCar()));
+        sportsLuxuryCar.assemble();
+        System.out.println();
+    }
+}
+
+
+Expected Output
