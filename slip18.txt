@@ -1,0 +1,160 @@
+SLIP 18
+
+
+Q.1 Write a JAVA Program to implement built-in support (java.util.Observable) Weather station with members temperature, humidity, pressure and methods mesurmentsChanged(), setMesurment(), getTemperature(), getHumidity(), getPressure()
+
+
+Complete Java Program (WeatherStationObservableTest.java)
+
+
+import java.util.Observable;
+import java.util.Observer;
+
+// 1. Observable (Subject) Class
+@SuppressWarnings("deprecation")
+class WeatherData extends Observable {
+    private float temperature;
+    private float humidity;
+    private float pressure;
+
+    public WeatherData() {
+    }
+
+    // Marks state as changed and notifies all registered observers
+    public void measurementsChanged() {
+        setChanged();
+        notifyObservers();
+    }
+
+    // Updates weather readings and triggers notification
+    public void setMeasurements(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        this.pressure = pressure;
+        measurementsChanged();
+    }
+
+    // Getter methods used by Observers to pull updated values
+    public float getTemperature() {
+        return temperature;
+    }
+
+    public float getHumidity() {
+        return humidity;
+    }
+
+    public float getPressure() {
+        return pressure;
+    }
+}
+
+// 2. Observer Class
+@SuppressWarnings("deprecation")
+class CurrentConditionsDisplay implements Observer {
+    private float temperature;
+    private float humidity;
+    private float pressure;
+
+    public CurrentConditionsDisplay(Observable observable) {
+        observable.addObserver(this);
+    }
+
+    @Override
+    public void update(Observable obs, Object arg) {
+        if (obs instanceof WeatherData) {
+            WeatherData weatherData = (WeatherData) obs;
+            this.temperature = weatherData.getTemperature();
+            this.humidity = weatherData.getHumidity();
+            this.pressure = weatherData.getPressure();
+            display();
+        }
+    }
+
+    public void display() {
+        System.out.println("Current Weather -> Temperature: " + temperature + "°C | Humidity: " 
+                           + humidity + "% | Pressure: " + pressure + " hPa");
+    }
+}
+
+// 3. Main Driver Class
+public class WeatherStationObservableTest {
+    public static void main(String[] args) {
+        WeatherData weatherData = new WeatherData();
+        CurrentConditionsDisplay currentDisplay = new CurrentConditionsDisplay(weatherData);
+
+        System.out.println("--- Weather Station Updates ---");
+        weatherData.setMeasurements(29.5f, 62.0f, 1012.5f);
+        weatherData.setMeasurements(31.0f, 58.5f, 1010.8f);
+        weatherData.setMeasurements(27.2f, 76.0f, 1008.2f);
+    }
+}
+
+
+
+Expected Output
+
+
+--- Weather Station Updates ---
+Current Weather -> Temperature: 29.5°C | Humidity: 62.0% | Pressure: 1012.5 hPa
+Current Weather -> Temperature: 31.0°C | Humidity: 58.5% | Pressure: 1010.8 hPa
+Current Weather -> Temperature: 27.2°C | Humidity: 76.0% | Pressure: 1008.2 hPa
+
+
+Q.2 Write a program for LDR to vary the light intensity of LED using Arduino.
+
+
+
+Circuit Connections (Arduino Uno)
+
+• LDR Voltage Divider:
+	• One leg of LDR → 5V
+	• Second leg of LDR → Analog Pin A0 AND one leg of a 10kΩ resistor
+	• Second leg of 10kΩ resistor → GND
+• LED (PWM Pin):
+	• LED Anode (+, longer leg) → PWM Digital Pin 9 (marked with ~9) through a 220Ω resistor
+	• LED Cathode (-, shorter leg) → GND
+
+Arduino Code (LDR_LED_Intensity.ino)
+
+
+// Define pins for LDR sensor and PWM LED
+const int ldrPin = A0;  // Analog input pin connected to LDR voltage divider
+const int ledPin = 9;   // PWM output pin (~9) connected to LED
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("LDR LED Light Intensity Control Started...");
+}
+
+void loop() {
+  // 1. Read raw analog light intensity from LDR (0 = dark, 1023 = bright)
+  int ldrValue = analogRead(ldrPin);
+
+  // 2. Map 10-bit analog input (0-1023) to 8-bit PWM output (255-0)
+  // Inverse mapping makes the LED glow brighter as ambient light decreases
+  int brightness = map(ldrValue, 0, 1023, 255, 0);
+  brightness = constrain(brightness, 0, 255);
+
+  // 3. Adjust LED light intensity using PWM
+  analogWrite(ledPin, brightness);
+
+  // 4. Print values to Serial Monitor
+  Serial.print("LDR Reading: ");
+  Serial.print(ldrValue);
+  Serial.print("  |  LED Brightness (PWM): ");
+  Serial.println(brightness);
+
+  delay(200);
+}
+
+
+Expected Serial Monitor Output
+
+
+LDR LED Light Intensity Control Started...
+LDR Reading: 880  |  LED Brightness (PWM): 35    <-- (Bright room: LED is dim)
+LDR Reading: 510  |  LED Brightness (PWM): 128   <-- (Medium light: LED at half brightness)
+LDR Reading: 105  |  LED Brightness (PWM): 229   <-- (Dark / covered LDR: LED is bright)
+
+
