@@ -1,0 +1,141 @@
+
+SLIP 2
+
+
+Q.1 Write a Java Program to implement Singleton pattern for multithreading 
+
+Complete Java Program (MultithreadSingleton.java)
+
+class Singleton {
+    // 1. Private volatile static instance to ensure visibility across threads
+    private static volatile Singleton instance = null;
+
+    // 2. Private constructor prevents instantiation from other classes
+    private Singleton() {
+        System.out.println("Singleton Instance Created by: " + Thread.currentThread().getName());
+    }
+
+    // 3. Public static method with Double-Checked Locking
+    public static Singleton getInstance() {
+        // First check (without locking) for performance
+        if (instance == null) {
+            // Lock on the class object so only one thread enters at a time
+            synchronized (Singleton.class) {
+                // Second check (inside synchronized block) to ensure instance is still null
+                if (instance == null) {
+                    instance = new Singleton();
+                }
+            }
+        }
+        return instance;
+    }
+
+    public void showMessage() {
+        System.out.println("Accessed by " + Thread.currentThread().getName() + " | HashCode: " + this.hashCode());
+    }
+}
+
+public class MultithreadSingleton {
+    public static void main(String[] args) {
+        // Create a Runnable task where each thread tries to get the Singleton instance
+        Runnable task = () -> {
+            Singleton s = Singleton.getInstance();
+            s.showMessage();
+        };
+
+        // Create and start multiple threads simultaneously
+        Thread t1 = new Thread(task, "Thread-1");
+        Thread t2 = new Thread(task, "Thread-2");
+        Thread t3 = new Thread(task, "Thread-3");
+
+        t1.start();
+        t2.start();
+        t3.start();
+    }
+}
+
+
+Expected Output
+
+Singleton Instance Created by: Thread-1
+Accessed by Thread-1 | HashCode: 1450495309
+Accessed by Thread-3 | HashCode: 1450495309
+Accessed by Thread-2 | HashCode: 1450495309
+
+
+Q.2 Write a program to measure the distance using ultrasonic sensor and make LED blink using Arduino
+
+
+
+Circuit Connections (Arduino Uno)
+
+• Ultrasonic VCC → 5V
+• Ultrasonic GND → GND
+• Ultrasonic Trig → Digital Pin 9
+• Ultrasonic Echo → Digital Pin 10
+• LED Anode (+, longer leg) → Digital Pin 13 (through a 220Ω resistor, or use the Arduino's built-in LED on Pin 13)
+• LED Cathode (-, shorter leg) → GND
+
+
+
+Arduino Code (Ultrasonic_LED.ino)
+
+// Define pins for Ultrasonic Sensor and LED
+const int trigPin = 9;
+const int echoPin = 10;
+const int ledPin = 13;
+
+// Variables to store pulse duration and calculated distance
+long duration;
+int distance;
+
+void setup() {
+  pinMode(trigPin, OUTPUT); // Sets the trigPin as an Output
+  pinMode(echoPin, INPUT);  // Sets the echoPin as an Input
+  pinMode(ledPin, OUTPUT);  // Sets the ledPin as an Output
+  
+  Serial.begin(9600);       // Starts the serial communication
+}
+
+void loop() {
+  // 1. Clear the trigPin by setting it LOW
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+
+  // 2. Trigger the sensor by setting trigPin HIGH for 10 microseconds
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  // 3. Read the echoPin; pulseIn() returns the sound wave travel time in microseconds
+  duration = pulseIn(echoPin, HIGH);
+
+  // 4. Calculate the distance in centimeters
+  // Speed of sound = 343 m/s = 0.034 cm/us. Divide by 2 for round-trip (go and return).
+  distance = duration * 0.034 / 2;
+
+  // 5. Print the distance on the Serial Monitor
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+
+  // 6. Blink LED if an object is closer than 20 cm
+  if (distance > 0 && distance <= 20) {
+    digitalWrite(ledPin, HIGH); // Turn LED ON
+    delay(200);                 // Wait 200ms
+    digitalWrite(ledPin, LOW);  // Turn LED OFF
+    delay(200);                 // Wait 200ms
+  } else {
+    digitalWrite(ledPin, LOW);  // Keep LED OFF if object is far
+    delay(300);
+  }
+}
+
+
+Expected Serial Monitor Output
+
+Distance: 45 cm
+Distance: 32 cm
+Distance: 15 cm   <-- (LED starts blinking rapidly here)
+Distance: 12 cm   <-- (LED continues blinking)
+
