@@ -1,0 +1,299 @@
+SLIP 10
+
+
+Q.1 Write a Java Program to implement Strategy Pattern for Duck Behavior. Create instance variable that holds current state of Duck from there, we just need to handle all Flying Behaviors and Quack Behavior
+
+
+Complete Java Program (DuckStrategyTest.java)
+
+// 1. Strategy Interface 1: FlyBehavior
+interface FlyBehavior {
+    void fly();
+}
+
+// Concrete Flying Strategies
+class FlyWithWings implements FlyBehavior {
+    @Override
+    public void fly() {
+        System.out.println("I'm flying with wings!");
+    }
+}
+
+class FlyNoWay implements FlyBehavior {
+    @Override
+    public void fly() {
+        System.out.println("I can't fly.");
+    }
+}
+
+class FlyRocketPowered implements FlyBehavior {
+    @Override
+    public void fly() {
+        System.out.println("I'm flying with a rocket!");
+    }
+}
+
+// 2. Strategy Interface 2: QuackBehavior
+interface QuackBehavior {
+    void quack();
+}
+
+// Concrete Quacking Strategies
+class Quack implements QuackBehavior {
+    @Override
+    public void quack() {
+        System.out.println("Quack! Quack!");
+    }
+}
+
+class Squeak implements QuackBehavior {
+    @Override
+    public void quack() {
+        System.out.println("Squeak! Squeak!");
+    }
+}
+
+class MuteQuack implements QuackBehavior {
+    @Override
+    public void quack() {
+        System.out.println("<< Silence >>");
+    }
+}
+
+// 3. Context Class: Abstract Duck
+abstract class Duck {
+    // Instance variables holding current behavior strategies (Composition)
+    FlyBehavior flyBehavior;
+    QuackBehavior quackBehavior;
+
+    public Duck() {
+    }
+
+    public abstract void display();
+
+    // Delegate flying behavior to the strategy object
+    public void performFly() {
+        flyBehavior.fly();
+    }
+
+    // Delegate quacking behavior to the strategy object
+    public void performQuack() {
+        quackBehavior.quack();
+    }
+
+    public void swim() {
+        System.out.println("All ducks float, even decoys!");
+    }
+
+    // Setter methods to dynamically change behavior at runtime
+    public void setFlyBehavior(FlyBehavior fb) {
+        this.flyBehavior = fb;
+    }
+
+    public void setQuackBehavior(QuackBehavior qb) {
+        this.quackBehavior = qb;
+    }
+}
+
+// 4. Concrete Duck Subclasses
+class MallardDuck extends Duck {
+    public MallardDuck() {
+        quackBehavior = new Quack();
+        flyBehavior = new FlyWithWings();
+    }
+
+    @Override
+    public void display() {
+        System.out.println("I'm a real Mallard duck");
+    }
+}
+
+class RubberDuck extends Duck {
+    public RubberDuck() {
+        quackBehavior = new Squeak();
+        flyBehavior = new FlyNoWay();
+    }
+
+    @Override
+    public void display() {
+        System.out.println("I'm a Rubber duck");
+    }
+}
+
+class ModelDuck extends Duck {
+    public ModelDuck() {
+        flyBehavior = new FlyNoWay();
+        quackBehavior = new MuteQuack();
+    }
+
+    @Override
+    public void display() {
+        System.out.println("I'm a Model duck");
+    }
+}
+
+// 5. Main Driver Class
+public class DuckStrategyTest {
+    public static void main(String[] args) {
+        // Test Mallard Duck
+        Duck mallard = new MallardDuck();
+        mallard.display();
+        mallard.performQuack();
+        mallard.performFly();
+
+        System.out.println();
+
+        // Test Rubber Duck
+        Duck rubberDuck = new RubberDuck();
+        rubberDuck.display();
+        rubberDuck.performQuack();
+        rubberDuck.performFly();
+
+        System.out.println();
+
+        // Test Model Duck with dynamic runtime behavior change
+        Duck model = new ModelDuck();
+        model.display();
+        model.performFly();
+        model.performQuack();
+
+        System.out.println("-> Upgrading Model Duck at runtime...");
+        model.setFlyBehavior(new FlyRocketPowered());
+        model.setQuackBehavior(new Quack());
+        model.performFly();
+        model.performQuack();
+    }
+}
+
+Expected Output
+
+I'm a real Mallard duck
+Quack! Quack!
+I'm flying with wings!
+
+I'm a Rubber duck
+Squeak! Squeak!
+I can't fly.
+
+I'm a Model duck
+I can't fly.
+<< Silence >>
+-> Upgrading Model Duck at runtime...
+I'm flying with a rocket!
+Quack! Quack!
+
+
+Q.2 Write python programs on Pi like: a) Print a name 'n' times, where name and n are read from standard input, using for and while loops. b) Handle Divided by Zero Exception. c) Print current time for 10 times with an interval of10seconds. d) Read a fileline byline and print the word count of each line
+
+
+
+a) Print a name 'n' times using for and while loops (prog2_a.py)
+
+python
+name = input("Enter your name: ")
+n = int(input("Enter how many times to print (n): "))
+
+print("\n--- Using for loop ---")
+for i in range(n):
+    print(f"{i + 1}. {name}")
+
+print("\n--- Using while loop ---")
+count = 0
+while count < n:
+    print(f"{count + 1}. {name}")
+    count += 1
+
+Sample Output:
+
+Enter your name: Sneha
+Enter how many times to print (n): 3
+
+--- Using for loop ---
+1. Sneha
+2. Sneha
+3. Sneha
+
+--- Using while loop ---
+1. Sneha
+2. Sneha
+3. Sneha
+
+
+b) Handle Divided by Zero Exception (prog2_b.py)
+
+python
+try:
+    numerator = float(input("Enter numerator: "))
+    denominator = float(input("Enter denominator: "))
+    result = numerator / denominator
+    print(f"Result: {result:.2f}")
+except ZeroDivisionError:
+    print("Error: Division by zero is not allowed! Please enter a non-zero denominator.")
+except ValueError:
+    print("Error: Invalid input! Please enter numeric values only.")
+finally:
+    print("Division operation completed.")
+
+Sample Output:
+
+Enter numerator: 25
+Enter denominator: 0
+Error: Division by zero is not allowed! Please enter a non-zero denominator.
+Division operation completed.
+
+
+c) Print current time 10 times with an interval of 10 seconds (prog2_c.py)
+
+python
+import time
+from datetime import datetime
+
+print("Printing current time 10 times (every 10 seconds)...")
+
+for i in range(1, 11):
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"{i}. Current Time: {current_time}")
+    if i < 10:
+        time.sleep(10)  # Pauses execution for 10 seconds
+
+Sample Output:
+
+Printing current time 10 times (every 10 seconds)...
+1. Current Time: 2026-12-02 09:52:10
+2. Current Time: 2026-12-02 09:52:20
+3. Current Time: 2026-12-02 09:52:30
+...
+10. Current Time: 2026-12-02 09:53:40
+
+
+d) Read a file line by line and print the word count of each line (prog2_d.py)
+
+First, create a sample text file in the terminal:
+bash
+cat > sample.txt << EOF
+Welcome to Raspberry Pi
+IoT Practical Examination
+Python file handling is easy
+EOF
+
+Now create and run prog2_d.py:
+
+python
+filename = input("Enter file name (e.g., sample.txt): ")
+
+try:
+    with open(filename, "r") as file:
+        for line_num, line in enumerate(file, start=1):
+            words = line.split()
+            print(f"Line {line_num}: '{line.strip()}' -> Word Count: {len(words)}")
+except FileNotFoundError:
+    print(f"Error: The file '{filename}' was not found.")
+
+Sample Output:
+
+Enter file name (e.g., sample.txt): sample.txt
+Line 1: 'Welcome to Raspberry Pi' -> Word Count: 4
+Line 2: 'IoT Practical Examination' -> Word Count: 3
+Line 3: 'Python file handling is easy' -> Word Count: 5
+
+
