@@ -1,0 +1,274 @@
+SLIP 7
+
+
+Q.1 Write a Java Program to implement undo command to test Ceiling fan.
+
+
+Complete Java Program (CeilingFanUndoTest.java)
+
+// 1. Command Interface with execute() and undo()
+interface Command {
+    void execute();
+    void undo();
+}
+
+// 2. Receiver Class: CeilingFan with multiple speed states
+class CeilingFan {
+    public static final int HIGH = 3;
+    public static final int MEDIUM = 2;
+    public static final int LOW = 1;
+    public static final int OFF = 0;
+
+    private String location;
+    private int speed;
+
+    public CeilingFan(String location) {
+        this.location = location;
+        this.speed = OFF; // Default state is OFF
+    }
+
+    public void high() {
+        speed = HIGH;
+        System.out.println(location + " Ceiling Fan is on HIGH");
+    }
+
+    public void medium() {
+        speed = MEDIUM;
+        System.out.println(location + " Ceiling Fan is on MEDIUM");
+    }
+
+    public void low() {
+        speed = LOW;
+        System.out.println(location + " Ceiling Fan is on LOW");
+    }
+
+    public void off() {
+        speed = OFF;
+        System.out.println(location + " Ceiling Fan is OFF");
+    }
+
+    public int getSpeed() {
+        return speed;
+    }
+}
+
+// 3. Concrete Command: CeilingFanHighCommand
+class CeilingFanHighCommand implements Command {
+    private CeilingFan ceilingFan;
+    private int prevSpeed; // Stores previous state for undo
+
+    public CeilingFanHighCommand(CeilingFan ceilingFan) {
+        this.ceilingFan = ceilingFan;
+    }
+
+    @Override
+    public void execute() {
+        prevSpeed = ceilingFan.getSpeed(); // Save state before changing
+        ceilingFan.high();
+    }
+
+    @Override
+    public void undo() {
+        restoreSpeed(ceilingFan, prevSpeed);
+    }
+
+    // Helper to restore previous speed
+    static void restoreSpeed(CeilingFan fan, int prevSpeed) {
+        switch (prevSpeed) {
+            case CeilingFan.HIGH:   fan.high(); break;
+            case CeilingFan.MEDIUM: fan.medium(); break;
+            case CeilingFan.LOW:    fan.low(); break;
+            default:                fan.off(); break;
+        }
+    }
+}
+
+// 4. Concrete Command: CeilingFanMediumCommand
+class CeilingFanMediumCommand implements Command {
+    private CeilingFan ceilingFan;
+    private int prevSpeed;
+
+    public CeilingFanMediumCommand(CeilingFan ceilingFan) {
+        this.ceilingFan = ceilingFan;
+    }
+
+    @Override
+    public void execute() {
+        prevSpeed = ceilingFan.getSpeed();
+        ceilingFan.medium();
+    }
+
+    @Override
+    public void undo() {
+        CeilingFanHighCommand.restoreSpeed(ceilingFan, prevSpeed);
+    }
+}
+
+// 5. Concrete Command: CeilingFanOffCommand
+class CeilingFanOffCommand implements Command {
+    private CeilingFan ceilingFan;
+    private int prevSpeed;
+
+    public CeilingFanOffCommand(CeilingFan ceilingFan) {
+        this.ceilingFan = ceilingFan;
+    }
+
+    @Override
+    public void execute() {
+        prevSpeed = ceilingFan.getSpeed();
+        ceilingFan.off();
+    }
+
+    @Override
+    public void undo() {
+        CeilingFanHighCommand.restoreSpeed(ceilingFan, prevSpeed);
+    }
+}
+
+// Null Object Command
+class NoCommand implements Command {
+    @Override
+    public void execute() {}
+
+    @Override
+    public void undo() {}
+}
+
+// 6. Invoker Class: RemoteControl with Undo tracking
+class RemoteControlWithUndo {
+    private Command[] onCommands;
+    private Command[] offCommands;
+    private Command undoCommand; // Tracks the last executed command
+
+    public RemoteControlWithUndo() {
+        onCommands = new Command[2];
+        offCommands = new Command[2];
+
+        Command noCommand = new NoCommand();
+        for (int i = 0; i < 2; i++) {
+            onCommands[i] = noCommand;
+            offCommands[i] = noCommand;
+        }
+        undoCommand = noCommand;
+    }
+
+    public void setCommand(int slot, Command onCommand, Command offCommand) {
+        onCommands[slot] = onCommand;
+        offCommands[slot] = offCommand;
+    }
+
+    public void onButtonWasPushed(int slot) {
+        onCommands[slot].execute();
+        undoCommand = onCommands[slot]; // Save reference for undo
+    }
+
+    public void offButtonWasPushed(int slot) {
+        offCommands[slot].execute();
+        undoCommand = offCommands[slot]; // Save reference for undo
+    }
+
+    public void undoButtonWasPushed() {
+        System.out.print("[UNDO pressed] -> ");
+        undoCommand.undo();
+    }
+}
+
+// 7. Main Driver Class
+public class CeilingFanUndoTest {
+    public static void main(String[] args) {
+        RemoteControlWithUndo remote = new RemoteControlWithUndo();
+        CeilingFan livingRoomFan = new CeilingFan("Living Room");
+
+        // Create commands
+        CeilingFanMediumCommand fanMedium = new CeilingFanMediumCommand(livingRoomFan);
+        CeilingFanHighCommand fanHigh = new CeilingFanHighCommand(livingRoomFan);
+        CeilingFanOffCommand fanOff = new CeilingFanOffCommand(livingRoomFan);
+
+        // Slot 0: Medium / Off | Slot 1: High / Off
+        remote.setCommand(0, fanMedium, fanOff);
+        remote.setCommand(1, fanHigh, fanOff);
+
+        // Step 1: Turn fan to MEDIUM, then turn OFF, then UNDO (should return to MEDIUM)
+        remote.onButtonWasPushed(0);
+        remote.offButtonWasPushed(0);
+        remote.undoButtonWasPushed();
+
+        System.out.println();
+
+        // Step 2: Turn fan to HIGH, then UNDO (should return to MEDIUM)
+        remote.onButtonWasPushed(1);
+        remote.undoButtonWasPushed();
+    }
+}
+
+
+Expected Output
+
+Living Room Ceiling Fan is on MEDIUM
+Living Room Ceiling Fan is OFF
+UNDO pressed
+Living Room Ceiling Fan is on MEDIUM
+Living Room Ceiling Fan is on HIGH
+UNDO pressed
+Living Room Ceiling Fan is on MEDIUM
+
+
+
+Q2. Write a program for LDR to vary the light intensity of LED using Arduino.
+
+
+
+Circuit Connections (Arduino Uno)
+
+• LDR Voltage Divider:
+	• One leg of LDR → 5V
+	• Second leg of LDR → Analog Pin A0 AND one leg of a 10kΩ resistor
+	• Second leg of 10kΩ resistor → GND
+• LED (PWM Pin):
+	• LED Anode (+, longer leg) → PWM Digital Pin 9 (marked with ~9) through a 220Ω resistor
+	• LED Cathode (-, shorter leg) → GND
+
+
+Arduino Code (LDR_LED_Brightness.ino)
+
+
+// Define pins for LDR and PWM LED
+const int ldrPin = A0;  // Analog input pin connected to LDR voltage divider
+const int ledPin = 9;   // PWM output pin (~9) connected to LED
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("LDR Automatic LED Brightness Control Started...");
+}
+
+void loop() {
+  // 1. Read raw analog light value from LDR (0 = dark, 1023 = bright)
+  int ldrValue = analogRead(ldrPin);
+
+  // 2. Map the 10-bit analog input (0-1023) to 8-bit PWM output (255-0)
+  // Inverse mapping (255 to 0) makes LED brighter as room gets darker (like a smart street light)
+  int brightness = map(ldrValue, 0, 1023, 255, 0);
+
+  // Constrain value strictly between 0 and 255 for safety
+  brightness = constrain(brightness, 0, 255);
+
+  // 3. Vary LED light intensity using PWM
+  analogWrite(ledPin, brightness);
+
+  // 4. Print values to Serial Monitor for observation
+  Serial.print("LDR Reading: ");
+  Serial.print(ldrValue);
+  Serial.print("  |  LED Brightness (PWM): ");
+  Serial.println(brightness);
+
+  delay(200);
+}
+
+
+Expected Serial Monitor Output
+
+LDR Automatic LED Brightness Control Started...
+LDR Reading: 890  |  LED Brightness (PWM): 33    <-- (Bright room: LED is dim)
+LDR Reading: 512  |  LED Brightness (PWM): 127   <-- (Medium light: LED at half brightness)
+LDR Reading: 110  |  LED Brightness (PWM): 227   <-- (Hand covering LDR: LED glows brightly)
