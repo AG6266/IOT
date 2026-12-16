@@ -1,0 +1,284 @@
+SLIP 9
+
+
+Q.1 Design simple HR Application using Spring Framework
+
+
+1. Model / Bean Class (Employee.java)
+
+
+package com.hr;
+
+public class Employee {
+    private int empId;
+    private String name;
+    private String department;
+    private double salary;
+
+    // Default Constructor (required for Setter Injection)
+    public Employee() {}
+
+    // Parameterized Constructor (for Constructor Injection)
+    public Employee(int empId, String name, String department, double salary) {
+        this.empId = empId;
+        this.name = name;
+        this.department = department;
+        this.salary = salary;
+    }
+
+    // Getters and Setters
+    public int getEmpId() { return empId; }
+    public void setEmpId(int empId) { this.empId = empId; }
+
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
+
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+
+    public double getSalary() { return salary; }
+    public void setSalary(double salary) { this.salary = salary; }
+
+    @Override
+    public String toString() {
+        return "Employee [ID=" + empId + ", Name=" + name + ", Dept=" + department + ", Salary=₹" + salary + "]";
+    }
+}
+
+
+2. Service Class (HRService.java)
+
+
+package com.hr;
+
+import java.util.List;
+
+public class HRService {
+    private String companyName;
+    private List<Employee> employeeList;
+
+    // Setter Injection for Company Name
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    // Setter Injection for List of Employees
+    public void setEmployeeList(List<Employee> employeeList) {
+        this.employeeList = employeeList;
+    }
+
+    public void displayAllEmployees() {
+        System.out.println("=== " + companyName + " - HR Employee Directory ===");
+        for (Employee emp : employeeList) {
+            System.out.println(emp);
+        }
+    }
+
+    public void findEmployeeById(int id) {
+        for (Employee emp : employeeList) {
+            if (emp.getEmpId() == id) {
+                System.out.println("\nSearch Result Found -> " + emp);
+                return;
+            }
+        }
+        System.out.println("\nEmployee with ID " + id + " not found.");
+    }
+}
+
+
+
+3. Spring XML Configuration (beans.xml)
+
+Place this file directly inside your src/ folder (on the classpath).
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://springframework.org"
+       xmlns:xsi="http://w3.org"
+       xsi:schemaLocation="http://springframework.org
+       http://springframework.org/spring-beans.xsd">
+
+    <!-- Employee Bean 1 using Setter Injection -->
+    <bean id="emp1" class="com.hr.Employee">
+        <property name="empId" value="101"/>
+        <property name="name" value="Aarav Sharma"/>
+        <property name="department" value="Software Development"/>
+        <property name="salary" value="75000"/>
+    </bean>
+
+    <!-- Employee Bean 2 using Constructor Injection -->
+    <bean id="emp2" class="com.hr.Employee">
+        <constructor-arg value="102"/>
+        <constructor-arg value="Priya Deshmukh"/>
+        <constructor-arg value="Human Resources"/>
+        <constructor-arg value="65000"/>
+    </bean>
+
+    <!-- Employee Bean 3 using Setter Injection -->
+    <bean id="emp3" class="com.hr.Employee">
+        <property name="empId" value="103"/>
+        <property name="name" value="Rohan Kulkarni"/>
+        <property name="department" value="IoT &amp; Embedded Systems"/>
+        <property name="salary" value="82000"/>
+    </bean>
+
+    <!-- HRService Bean injecting Company Name and Employee List -->
+    <bean id="hrService" class="com.hr.HRService">
+        <property name="companyName" value="TechNova Solutions Pvt. Ltd."/>
+        <property name="employeeList">
+            <list>
+                <ref bean="emp1"/>
+                <ref bean="emp2"/>
+                <ref bean="emp3"/>
+            </list>
+        </property>
+    </bean>
+
+</beans>
+
+
+4. Main Driver Application (MainApp.java)
+
+
+package com.hr;
+
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+
+public class MainApp {
+    public static void main(String[] args) {
+        // Initialize Spring IoC Container from beans.xml
+        ApplicationContext context = new ClassPathXmlApplicationContext("beans.xml");
+
+        // Retrieve the HRService bean managed by Spring
+        HRService hrService = (HRService) context.getBean("hrService");
+
+        // Execute HR operations
+        hrService.displayAllEmployees();
+        hrService.findEmployeeById(102);
+    }
+}
+
+
+Expected Output
+
+=== TechNova Solutions Pvt. Ltd. - HR Employee Directory ===
+Employee [ID=101, Name=Aarav Sharma, Dept=Software Development, Salary=₹75000.0]
+Employee [ID=102, Name=Priya Deshmukh, Dept=Human Resources, Salary=₹65000.0]
+Employee [ID=103, Name=Rohan Kulkarni, Dept=IoT & Embedded Systems, Salary=₹82000.0]
+
+Search Result Found -> Employee [ID=102, Name=Priya Deshmukh, Dept=Human Resources, Salary=₹65000.0]
+
+
+Q.2 Write python programs on Pi :
+a) Read your name and print Hello message with name
+b) Read two numbers and print their sum, difference, product and division.
+c) Word and character count of a given string.
+d) Area of a given shape (rectangle, triangle and circle) reading shape and appropriate values from standard input.
+
+
+a) Read your name and print Hello message with name (prog_a.py)
+
+
+name = input("Enter your name: ")
+print(f"Hello, {name}! Welcome to Raspberry Pi Python Programming.")
+
+
+Sample Output:
+
+Enter your name: Rahul
+Hello, Rahul! Welcome to Raspberry Pi Python Programming.
+
+
+
+b) Read two numbers and print their sum, difference, product and division (prog_b.py)
+
+python
+num1 = float(input("Enter first number: "))
+num2 = float(input("Enter second number: "))
+
+print("Sum:", num1 + num2)
+print("Difference:", num1 - num2)
+print("Product:", num1 * num2)
+
+if num2 != 0:
+    print("Division:", num1 / num2)
+else:
+    print("Division: Error! Cannot divide by zero.")
+
+Sample Output:
+
+Enter first number: 20
+Enter second number: 5
+Sum: 25.0
+Difference: 15.0
+Product: 100.0
+Division: 4.0
+
+c) Word and character count of a given string (prog_c.py)
+python
+text = input("Enter a string: ")
+
+# split() breaks the string by whitespace into a list of words
+words = text.split()
+word_count = len(words)
+
+# Total characters (including spaces) and characters excluding spaces
+char_count_with_spaces = len(text)
+char_count_no_spaces = len(text.replace(" ", ""))
+
+print("Word count:", word_count)
+print("Character count (including spaces):", char_count_with_spaces)
+print("Character count (excluding spaces):", char_count_no_spaces)
+
+Sample Output:
+Enter a string: Raspberry Pi IoT Lab
+Word count: 4
+Character count (including spaces): 20
+Character count (excluding spaces): 17
+
+________________________________________
+
+
+d) Area of a given shape (rectangle, triangle, and circle) (prog_d.py)
+python
+import math
+
+print("Choose a shape: rectangle, triangle, circle")
+shape = input("Enter shape name: ").strip().lower()
+
+if shape == "rectangle":
+    length = float(input("Enter length: "))
+    breadth = float(input("Enter breadth: "))
+    area = length * breadth
+    print(f"Area of Rectangle: {area:.2f}")
+
+elif shape == "triangle":
+    base = float(input("Enter base: "))
+    height = float(input("Enter height: "))
+    area = 0.5 * base * height
+    print(f"Area of Triangle: {area:.2f}")
+
+elif shape == "circle":
+    radius = float(input("Enter radius: "))
+    area = math.pi * radius * radius
+    print(f"Area of Circle: {area:.2f}")
+
+else:
+    print("Invalid shape! Please enter rectangle, triangle, or circle.")
+
+
+Sample Output:
+Choose a shape: rectangle, triangle, circle
+Enter shape name: circle
+Enter radius: 7
+Area of Circle: 153.94
+
+________________________________________
+Quick Terminal Commands to Run on Raspberry Pi
+bash
+# Create and edit a file
+nano prog_a.py
+# Save in nano: Press Ctrl + O, Enter, then Ctrl + X
+# Execute the Python 3 program
+python3 prog_a.py
