@@ -1,0 +1,189 @@
+SLIP 17
+
+
+Q.1 Write a Java Program to implement Abstract Factory Pattern for Shape interface.
+
+
+Complete Java Program (AbstractFactoryShapeTest.java)
+
+
+// 1. Product Interface: Shape
+interface Shape {
+    void draw();
+}
+
+// 2. Concrete Product Classes (Normal Shapes)
+class Rectangle implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("Inside Rectangle::draw() method.");
+    }
+}
+
+class Square implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("Inside Square::draw() method.");
+    }
+}
+
+// 3. Concrete Product Classes (Rounded Shapes)
+class RoundedRectangle implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("Inside RoundedRectangle::draw() method.");
+    }
+}
+
+class RoundedSquare implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("Inside RoundedSquare::draw() method.");
+    }
+}
+
+// 4. Abstract Factory Class
+abstract class AbstractFactory {
+    abstract Shape getShape(String shapeType);
+}
+
+// 5. Concrete Factory 1: Creates Normal Shapes
+class ShapeFactory extends AbstractFactory {
+    @Override
+    public Shape getShape(String shapeType) {
+        if (shapeType == null) {
+            return null;
+        }
+        if (shapeType.equalsIgnoreCase("RECTANGLE")) {
+            return new Rectangle();
+        } else if (shapeType.equalsIgnoreCase("SQUARE")) {
+            return new Square();
+        }
+        return null;
+    }
+}
+
+// 6. Concrete Factory 2: Creates Rounded Shapes
+class RoundedShapeFactory extends AbstractFactory {
+    @Override
+    public Shape getShape(String shapeType) {
+        if (shapeType == null) {
+            return null;
+        }
+        if (shapeType.equalsIgnoreCase("RECTANGLE")) {
+            return new RoundedRectangle();
+        } else if (shapeType.equalsIgnoreCase("SQUARE")) {
+            return new RoundedSquare();
+        }
+        return null;
+    }
+}
+
+// 7. Factory Producer (Factory of Factories)
+class FactoryProducer {
+    public static AbstractFactory getFactory(boolean rounded) {
+        if (rounded) {
+            return new RoundedShapeFactory();
+        } else {
+            return new ShapeFactory();
+        }
+    }
+}
+
+// 8. Main Driver Class
+public class AbstractFactoryShapeTest {
+    public static void main(String[] args) {
+        // 1. Get Normal Shape Factory
+        AbstractFactory shapeFactory = FactoryProducer.getFactory(false);
+
+        Shape shape1 = shapeFactory.getShape("RECTANGLE");
+        shape1.draw();
+
+        Shape shape2 = shapeFactory.getShape("SQUARE");
+        shape2.draw();
+
+        System.out.println();
+
+        // 2. Get Rounded Shape Factory
+        AbstractFactory roundedShapeFactory = FactoryProducer.getFactory(true);
+
+        Shape shape3 = roundedShapeFactory.getShape("RECTANGLE");
+        shape3.draw();
+
+        Shape shape4 = roundedShapeFactory.getShape("SQUARE");
+        shape4.draw();
+    }
+}
+
+
+Expected Output
+
+Inside Rectangle::draw() method.
+Inside Square::draw() method.
+
+Inside RoundedRectangle::draw() method.
+Inside RoundedSquare::draw() method.
+
+
+Q.2 Write a program to get temperature notification using Arduino.
+
+
+
+Circuit Connections (Arduino Uno)
+
+• LM35 Pin 1 (VCC / Left pin, flat face towards you) → 5V
+• LM35 Pin 2 (Vout / Middle pin) → Analog Pin A0
+• LM35 Pin 3 (GND / Right pin) → GND
+• LED / Buzzer (+) → Digital Pin 13 (use a 220Ω resistor for an LED)
+• LED / Buzzer (-) → GND
+
+Arduino Code (Temperature_Notification.ino)
+
+
+// Define pins for LM35 Temperature Sensor and Notification LED/Buzzer
+const int tempPin = A0;       // Analog input pin connected to LM35 Vout
+const int alertPin = 13;      // Digital output pin for LED or Buzzer
+const float threshold = 30.0; // Temperature threshold in °C
+
+void setup() {
+  pinMode(alertPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Temperature Notification System Initialized...");
+}
+
+void loop() {
+  // 1. Read raw analog ADC value (0 to 1023) from LM35
+  int rawValue = analogRead(tempPin);
+
+  // 2. Convert raw value to millivolts (5000 mV = 5V reference)
+  float milliVolts = (rawValue / 1024.0) * 5000.0;
+
+  // 3. LM35 outputs 10 mV per 1°C
+  float temperatureC = milliVolts / 10.0;
+
+  // 4. Print temperature to Serial Monitor
+  Serial.print("Temperature: ");
+  Serial.print(temperatureC);
+  Serial.println(" °C");
+
+  // 5. Trigger notification if temperature exceeds threshold
+  if (temperatureC > threshold) {
+    Serial.println("NOTIFICATION: High Temperature Alert!");
+    digitalWrite(alertPin, HIGH); // Turn ON LED / Buzzer
+  } else {
+    digitalWrite(alertPin, LOW);  // Turn OFF LED / Buzzer
+  }
+
+  delay(1000); // Read every 1 second
+}
+
+
+Expected Serial Monitor Output
+
+
+Temperature Notification System Initialized...
+Temperature: 26.86 °C
+Temperature: 28.32 °C
+Temperature: 31.74 °C
+NOTIFICATION: High Temperature Alert!
+
