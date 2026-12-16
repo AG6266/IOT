@@ -1,0 +1,154 @@
+SLIP 3
+
+
+Q.1 Write a JAVA Program to implement built-in support (java.util.Observable) Weather station with members temperature, humidity, pressure and methods mesurmentsChanged(), setMesurment(), getTemperature(), getHumidity(), getPressure() 
+
+Complete Java Program (WeatherStationTest.java)
+
+import java.util.Observable;
+import java.util.Observer;
+
+// 1. Subject (Observable) Class
+@SuppressWarnings("deprecation")
+class WeatherData extends Observable {
+    private float temperature;
+    private float humidity;
+    private float pressure;
+
+    public WeatherData() {
+    }
+
+    // Notifies all registered observers when measurements change
+    public void measurementsChanged() {
+        setChanged();      // Marks this Observable object as having been changed
+        notifyObservers(); // Calls update() on all registered Observers (Pull model)
+    }
+
+    // Updates weather measurements and triggers notification
+    public void setMeasurements(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        this.pressure = pressure;
+        measurementsChanged();
+    }
+
+    // Getter methods for Observers to pull state
+    public float getTemperature() {
+        return temperature;
+    }
+
+    public float getHumidity() {
+        return humidity;
+    }
+
+    public float getPressure() {
+        return pressure;
+    }
+}
+
+// 2. Observer Class
+@SuppressWarnings("deprecation")
+class CurrentConditionsDisplay implements Observer {
+    private float temperature;
+    private float humidity;
+    private float pressure;
+
+    public CurrentConditionsDisplay(Observable observable) {
+        // Register this display as an observer
+        observable.addObserver(this);
+    }
+
+    @Override
+    public void update(Observable obs, Object arg) {
+        if (obs instanceof WeatherData) {
+            WeatherData weatherData = (WeatherData) obs;
+            this.temperature = weatherData.getTemperature();
+            this.humidity = weatherData.getHumidity();
+            this.pressure = weatherData.getPressure();
+            display();
+        }
+    }
+
+    public void display() {
+        System.out.println("Current Conditions -> Temp: " + temperature + "°C | Humidity: " 
+                           + humidity + "% | Pressure: " + pressure + " hPa");
+    }
+}
+
+// 3. Main Driver Class
+public class WeatherStationTest {
+    public static void main(String[] args) {
+        // Create the WeatherData (Observable) subject
+        WeatherData weatherData = new WeatherData();
+
+        // Create and register the Display (Observer)
+        CurrentConditionsDisplay currentDisplay = new CurrentConditionsDisplay(weatherData);
+
+        // Simulate new weather measurements
+        System.out.println("Updating weather station readings...");
+        weatherData.setMeasurements(28.5f, 65.0f, 1013.1f);
+        weatherData.setMeasurements(30.2f, 70.5f, 1011.8f);
+        weatherData.setMeasurements(26.0f, 82.0f, 1009.5f);
+    }
+}
+
+
+
+Expected Output
+
+
+Updating weather station readings...
+Current Conditions -> Temp: 28.5°C | Humidity: 65.0% | Pressure: 1013.1 hPa
+Current Conditions -> Temp: 30.2°C | Humidity: 70.5% | Pressure: 1011.8 hPa
+Current Conditions -> Temp: 26.0°C | Humidity: 82.0% | Pressure: 1009.5 hPa
+
+
+Q. 2 Write a program to detects the vibration of an object with sensor using Arduino.
+
+Circuit Connections (Arduino Uno)
+•	SW-420 VCC → 5V
+•	SW-420 GND → GND
+•	SW-420 DO (Digital Out) → Digital Pin 2
+•	LED Anode (+, longer leg) → Digital Pin 13 (or use the Arduino's built-in LED on Pin 13)
+•	LED Cathode (-, shorter leg) → GND
+
+Arduino Code (Vibration_Detector.ino)
+
+// Define pins for Vibration Sensor and LED
+const int vibPin = 2;   // Digital output pin of SW-420 sensor
+const int ledPin = 13;  // Built-in LED pin
+
+void setup() {
+  pinMode(vibPin, INPUT);   // Set vibration sensor pin as INPUT
+  pinMode(ledPin, OUTPUT);  // Set LED pin as OUTPUT
+  
+  Serial.begin(9600);       // Initialize Serial Monitor
+  Serial.println("Vibration Detection System Ready...");
+}
+
+void loop() {
+  // Read the digital state from the vibration sensor
+  int vibState = digitalRead(vibPin);
+
+  // SW-420 outputs HIGH (1) when vibration is detected, and LOW (0) when steady
+  if (vibState == HIGH) {
+    Serial.println("ALERT: Vibration Detected!");
+    digitalWrite(ledPin, HIGH); // Turn ON LED
+    delay(300);                 // Keep LED ON briefly so it is clearly visible
+  } else {
+    Serial.println("Status: Steady (No vibration)");
+    digitalWrite(ledPin, LOW);  // Turn OFF LED
+  }
+
+  delay(100); // Small delay for stability
+}
+
+
+Expected Serial Monitor Output
+
+Vibration Detection System Ready...
+Status: Steady (No vibration)
+Status: Steady (No vibration)
+ALERT: Vibration Detected!   <-- (LED turns ON when sensor is tapped or shaken)
+Status: Steady (No vibration)
+
