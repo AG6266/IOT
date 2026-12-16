@@ -1,0 +1,223 @@
+SLIP 14
+
+
+Q.1 Write a Java Program to implement Command Design Pattern for Command Interface with execute() . Use this to create variety of commands for LightOnCommand, LightOffCommand, GarageDoorUpCommand, StereoOnWithCDComman
+
+Complete Java Program (HomeAutomationCommandTest.java)
+
+
+// 1. Command Interface
+interface Command {
+    void execute();
+}
+
+// 2. Receiver Classes
+class Light {
+    public void on() {
+        System.out.println("Light is ON");
+    }
+
+    public void off() {
+        System.out.println("Light is OFF");
+    }
+}
+
+class GarageDoor {
+    public void up() {
+        System.out.println("Garage Door is Open (Up)");
+    }
+
+    public void down() {
+        System.out.println("Garage Door is Closed (Down)");
+    }
+}
+
+class Stereo {
+    public void on() {
+        System.out.println("Stereo is ON");
+    }
+
+    public void setCD() {
+        System.out.println("Stereo is set for CD input");
+    }
+
+    public void setVolume(int volume) {
+        System.out.println("Stereo volume set to " + volume);
+    }
+}
+
+// 3. Concrete Command Classes
+class LightOnCommand implements Command {
+    private Light light;
+
+    public LightOnCommand(Light light) {
+        this.light = light;
+    }
+
+    @Override
+    public void execute() {
+        light.on();
+    }
+}
+
+class LightOffCommand implements Command {
+    private Light light;
+
+    public LightOffCommand(Light light) {
+        this.light = light;
+    }
+
+    @Override
+    public void execute() {
+        light.off();
+    }
+}
+
+class GarageDoorUpCommand implements Command {
+    private GarageDoor garageDoor;
+
+    public GarageDoorUpCommand(GarageDoor garageDoor) {
+        this.garageDoor = garageDoor;
+    }
+
+    @Override
+    public void execute() {
+        garageDoor.up();
+    }
+}
+
+class StereoOnWithCDCommand implements Command {
+    private Stereo stereo;
+
+    public StereoOnWithCDCommand(Stereo stereo) {
+        this.stereo = stereo;
+    }
+
+    @Override
+    public void execute() {
+        stereo.on();
+        stereo.setCD();
+        stereo.setVolume(11);
+    }
+}
+
+// 4. Invoker Class: SimpleRemoteControl
+class SimpleRemoteControl {
+    private Command slot;
+
+    public SimpleRemoteControl() {}
+
+    public void setCommand(Command command) {
+        this.slot = command;
+    }
+
+    public void buttonWasPressed() {
+        if (slot != null) {
+            slot.execute();
+        }
+    }
+}
+
+// 5. Client / Driver Class
+public class HomeAutomationCommandTest {
+    public static void main(String[] args) {
+        // Create Invoker
+        SimpleRemoteControl remote = new SimpleRemoteControl();
+
+        // Create Receivers
+        Light light = new Light();
+        GarageDoor garageDoor = new GarageDoor();
+        Stereo stereo = new Stereo();
+
+        // Create Concrete Command objects
+        LightOnCommand lightOn = new LightOnCommand(light);
+        LightOffCommand lightOff = new LightOffCommand(light);
+        GarageDoorUpCommand garageUp = new GarageDoorUpCommand(garageDoor);
+        StereoOnWithCDCommand stereoOnWithCD = new StereoOnWithCDCommand(stereo);
+
+        // Execute each command via the remote control
+        System.out.println("--- Testing Home Automation Remote ---");
+        
+        remote.setCommand(lightOn);
+        remote.buttonWasPressed();
+
+        remote.setCommand(lightOff);
+        remote.buttonWasPressed();
+
+        remote.setCommand(garageUp);
+        remote.buttonWasPressed();
+
+        remote.setCommand(stereoOnWithCD);
+        remote.buttonWasPressed();
+    }
+}
+
+
+
+Expected Output
+
+
+--- Testing Home Automation Remote ---
+Light is ON
+Light is OFF
+Garage Door is Open (Up)
+Stereo is ON
+Stereo is set for CD input
+Stereo volume set to 11
+
+
+Q.2 Write a program to detects the vibration of an object with sensor using Arduino.
+
+
+
+Circuit Connections (Arduino Uno)
+
+• SW-420 VCC → 5V
+• SW-420 GND → GND
+• SW-420 DO (Digital Output) → Digital Pin 2
+• LED Anode (+, longer leg) → Digital Pin 13 (or use the built-in LED on Pin 13)
+• LED Cathode (-, shorter leg) → GND
+
+Arduino Code (Vibration_Sensor.ino)
+
+
+// Define pins for SW-420 Vibration Sensor and LED
+const int vibPin = 2;   // Digital output pin of SW-420 sensor
+const int ledPin = 13;  // Built-in LED pin
+
+void setup() {
+  pinMode(vibPin, INPUT);   // Configure sensor pin as INPUT
+  pinMode(ledPin, OUTPUT);  // Configure LED pin as OUTPUT
+
+  Serial.begin(9600);       // Initialize Serial Monitor at 9600 baud
+  Serial.println("Vibration Detection System Ready...");
+}
+
+void loop() {
+  // Read the digital value from the vibration sensor
+  int vibState = digitalRead(vibPin);
+
+  // SW-420 outputs HIGH (1) when shaken/vibrated, and LOW (0) when steady
+  if (vibState == HIGH) {
+    Serial.println("ALERT: Vibration Detected!");
+    digitalWrite(ledPin, HIGH); // Turn ON LED
+    delay(300);                 // Keep LED ON briefly for visibility
+  } else {
+    Serial.println("Status: Steady (No vibration)");
+    digitalWrite(ledPin, LOW);  // Turn OFF LED
+  }
+
+  delay(100); // Short delay for stability
+}
+
+
+
+Expected Serial Monitor Output
+
+
+Vibration Detection System Ready...
+Status: Steady (No vibration)
+Status: Steady (No vibration)
+ALERT: Vibration Detected!   <-- (LED turns ON when sensor is tapped or shaken)
+Status: Steady (No vibration)
+
