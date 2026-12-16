@@ -1,0 +1,179 @@
+SLIP 20
+
+
+Q.1 Write a Java Program to implement I/O Decorator for converting uppercase letters to lower case letters.
+
+Complete Java Program (LowerCaseDecoratorTest.java)
+
+import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+
+// 1. Concrete Decorator Class extending FilterInputStream (Abstract Decorator)
+class LowerCaseInputStream extends FilterInputStream {
+
+    public LowerCaseInputStream(InputStream in) {
+        super(in);
+    }
+
+    // Override single-byte read() to convert uppercase characters to lowercase
+    @Override
+    public int read() throws IOException {
+        int c = super.read();
+        return (c == -1 ? c : Character.toLowerCase((char) c));
+    }
+
+    // Override byte-array read() to convert chunks of characters to lowercase
+    @Override
+    public int read(byte[] b, int offset, int len) throws IOException {
+        int result = super.read(b, offset, len);
+        for (int i = offset; i < offset + result; i++) {
+            b[i] = (byte) Character.toLowerCase((char) b[i]);
+        }
+        return result;
+    }
+}
+
+// 2. Main Driver Class
+public class LowerCaseDecoratorTest {
+    public static void main(String[] args) {
+        String inputString = "S.Y.M.SC COMPUTER SCIENCE - DECORATOR DESIGN PATTERN IN JAVA!";
+        int c;
+
+        try {
+            // Wrap ByteArrayInputStream -> BufferedInputStream -> LowerCaseInputStream
+            InputStream in = new LowerCaseInputStream(
+                                new BufferedInputStream(
+                                    new ByteArrayInputStream(inputString.getBytes())
+                                )
+                             );
+
+            System.out.println("Original Input  : " + inputString);
+            System.out.print("Decorated Output: ");
+
+            while ((c = in.read()) >= 0) {
+                System.out.print((char) c);
+            }
+            System.out.println();
+
+            in.close();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+
+Expected Output
+
+
+Original Input  : S.Y.M.SC COMPUTER SCIENCE - DECORATOR DESIGN PATTERN IN JAVA!
+Decorated Output: s.y.m.sc computer science - decorator design pattern in java!
+
+
+Q.2 Write python programs on Pi like:
+a) Read your name and print Hello message with name
+b) Read two numbers and print their sum, difference, product and division.
+c) Word and character count of a given string.
+d) Area of a given shape (rectangle, triangle and circle) reading shape and appropriate values from standard input.
+
+
+
+a) Read your name and print Hello message with name (prog_a.py)
+
+python
+name = input("Enter your name: ")
+print(f"Hello, {name}! Welcome to Raspberry Pi Python Programming.")
+
+Sample Output:
+
+Enter your name: Amit
+Hello, Amit! Welcome to Raspberry Pi Python Programming.
+
+
+b) Read two numbers and print their sum, difference, product and division (prog_b.py)
+
+python
+num1 = float(input("Enter first number: "))
+num2 = float(input("Enter second number: "))
+
+print("Sum       :", num1 + num2)
+print("Difference:", num1 - num2)
+print("Product   :", num1 * num2)
+
+if num2 != 0:
+    print("Division  :", num1 / num2)
+else:
+    print("Division  : Error! Cannot divide by zero.")
+
+Sample Output:
+
+Enter first number: 15
+Enter second number: 3
+Sum       : 18.0
+Difference: 12.0
+Product   : 45.0
+Division  : 5.0
+
+
+c) Word and character count of a given string (prog_c.py)
+
+python
+text = input("Enter a string: ")
+
+# split() splits by whitespace into a list of words
+word_count = len(text.split())
+
+# Character counts (with and without spaces)
+char_with_spaces = len(text)
+char_without_spaces = len(text.replace(" ", ""))
+
+print("Word Count                        :", word_count)
+print("Character Count (including spaces):", char_with_spaces)
+print("Character Count (excluding spaces):", char_without_spaces)
+
+Sample Output:
+
+Enter a string: SPPU Computer Science Lab
+Word Count                        : 4
+Character Count (including spaces): 25
+Character Count (excluding spaces): 22
+
+
+d) Area of a given shape (rectangle, triangle, and circle) (prog_d.py)
+
+python
+import math
+
+print("Available shapes: rectangle, triangle, circle")
+shape = input("Enter shape name: ").strip().lower()
+
+if shape == "rectangle":
+    length = float(input("Enter length: "))
+    breadth = float(input("Enter breadth: "))
+    area = length * breadth
+    print(f"Area of Rectangle: {area:.2f}")
+
+elif shape == "triangle":
+    base = float(input("Enter base: "))
+    height = float(input("Enter height: "))
+    area = 0.5 * base * height
+    print(f"Area of Triangle: {area:.2f}")
+
+elif shape == "circle":
+    radius = float(input("Enter radius: "))
+    area = math.pi * radius * radius
+    print(f"Area of Circle: {area:.2f}")
+
+else:
+    print("Invalid shape! Please enter rectangle, triangle, or circle.")
+
+Sample Output:
+
+Available shapes: rectangle, triangle, circle
+Enter shape name: triangle
+Enter base: 10
+Enter height: 5
+Area of Triangle: 25.00
