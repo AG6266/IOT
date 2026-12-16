@@ -1,0 +1,192 @@
+SLIP 16
+
+
+Q.1 Write a Java Program to implement Observer Design Pattern for number conversion. Accept a number in Decimal form and represent it in Hexadecimal, Octal and Binary. Change the Number and it reflects in other forms also
+
+
+Complete Java Program (NumberConversionObserverTest.java)
+
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
+// 1. Abstract Observer Class
+abstract class Observer {
+    protected Subject subject;
+    public abstract void update();
+}
+
+// 2. Subject Class (Holds the Decimal state and notifies Observers)
+class Subject {
+    private List<Observer> observers = new ArrayList<>();
+    private int state;
+
+    public int getState() {
+        return state;
+    }
+
+    public void setState(int state) {
+        this.state = state;
+        notifyAllObservers();
+    }
+
+    public void attach(Observer observer) {
+        observers.add(observer);
+    }
+
+    public void notifyAllObservers() {
+        for (Observer observer : observers) {
+            observer.update();
+        }
+    }
+}
+
+// 3. Concrete Observer 1: Binary
+class BinaryObserver extends Observer {
+    public BinaryObserver(Subject subject) {
+        this.subject = subject;
+        this.subject.attach(this);
+    }
+
+    @Override
+    public void update() {
+        System.out.println("Binary String      : " + Integer.toBinaryString(subject.getState()));
+    }
+}
+
+// 4. Concrete Observer 2: Octal
+class OctalObserver extends Observer {
+    public OctalObserver(Subject subject) {
+        this.subject = subject;
+        this.subject.attach(this);
+    }
+
+    @Override
+    public void update() {
+        System.out.println("Octal String       : " + Integer.toOctalString(subject.getState()));
+    }
+}
+
+// 5. Concrete Observer 3: Hexadecimal
+class HexaObserver extends Observer {
+    public HexaObserver(Subject subject) {
+        this.subject = subject;
+        this.subject.attach(this);
+    }
+
+    @Override
+    public void update() {
+        System.out.println("Hexadecimal String : " + Integer.toHexString(subject.getState()).toUpperCase());
+    }
+}
+
+// 6. Main Driver Class
+public class NumberConversionObserverTest {
+    public static void main(String[] args) {
+        Subject subject = new Subject();
+
+        // Register all three observers with the Subject
+        new HexaObserver(subject);
+        new OctalObserver(subject);
+        new BinaryObserver(subject);
+
+        Scanner scanner = new Scanner(System.in);
+
+        // First decimal number input
+        System.out.print("Enter first decimal number: ");
+        int num1 = scanner.nextInt();
+        System.out.println("Decimal Value      : " + num1);
+        subject.setState(num1);
+
+        System.out.println("-----------------------------------");
+
+        // Second decimal number input (demonstrating automatic reflection across observers)
+        System.out.print("Enter new decimal number to change state: ");
+        int num2 = scanner.nextInt();
+        System.out.println("Decimal Value      : " + num2);
+        subject.setState(num2);
+
+        scanner.close();
+    }
+}
+
+
+Expected Output
+
+
+Enter first decimal number: 15
+Decimal Value      : 15
+Hexadecimal String : F
+Octal String       : 17
+Binary String      : 1111
+-----------------------------------
+Enter new decimal number to change state: 26
+Decimal Value      : 26
+Hexadecimal String : 1A
+Octal String       : 32
+Binary String      : 11010
+
+
+Q.2 Write a program to connect with the available Wi-Fi using Arduino.
+
+
+Arduino Wi-Fi Connection Code (WiFi_Connect.ino)
+
+
+#include <ESP8266WiFi.h>  // Change to #include <WiFi.h> if using an ESP32 board
+
+// Replace with your lab router or mobile hotspot credentials
+const char* ssid = "Your_WiFi_SSID";
+const char* password = "Your_WiFi_Password";
+
+void setup() {
+  // Initialize Serial Monitor at 115200 baud rate
+  Serial.begin(115200);
+  delay(100);
+
+  Serial.println();
+  Serial.print("Connecting to Wi-Fi network: ");
+  Serial.println(ssid);
+
+  // Set Wi-Fi mode to Station (Client) mode
+  WiFi.mode(WIFI_STA);
+
+  // Initiate connection to the Wi-Fi access point
+  WiFi.begin(ssid, password);
+
+  // Wait until connection is established
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  // Print connection details once connected
+  Serial.println("\nConnected to Wi-Fi successfully!");
+  Serial.print("Assigned IP Address : ");
+  Serial.println(WiFi.localIP());
+  Serial.print("Signal Strength (RSSI): ");
+  Serial.print(WiFi.RSSI());
+  Serial.println(" dBm");
+}
+
+void loop() {
+  // Monitor connection and reconnect automatically if dropped
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("Wi-Fi disconnected! Reconnecting...");
+    WiFi.begin(ssid, password);
+    delay(5000);
+  }
+}
+
+
+Expected Serial Monitor Output (at 115200 baud)
+
+
+Connecting to Wi-Fi network: SPPU_Lab_WiFi
+......
+Connected to Wi-Fi successfully!
+Assigned IP Address : 192.168.1.108
+Signal Strength (RSSI): -50 dBm
+
+
