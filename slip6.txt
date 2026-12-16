@@ -1,0 +1,236 @@
+SLIP 6
+
+
+Q.1 Write a Java Program to implement command pattern to test Remote Control 
+
+Complete Java Program (RemoteControlTest.java)
+
+// 1. Command Interface
+interface Command {
+    void execute();
+}
+
+// 2. Receiver Class 1: Light
+class Light {
+    private String location;
+
+    public Light(String location) {
+        this.location = location;
+    }
+
+    public void on() {
+        System.out.println(location + " Light is ON");
+    }
+
+    public void off() {
+        System.out.println(location + " Light is OFF");
+    }
+}
+
+// 3. Receiver Class 2: Ceiling Fan
+class CeilingFan {
+    private String location;
+
+    public CeilingFan(String location) {
+        this.location = location;
+    }
+
+    public void high() {
+        System.out.println(location + " Ceiling Fan is ON (High Speed)");
+    }
+
+    public void off() {
+        System.out.println(location + " Ceiling Fan is OFF");
+    }
+}
+
+// 4. Concrete Command Classes
+class LightOnCommand implements Command {
+    private Light light;
+
+    public LightOnCommand(Light light) {
+        this.light = light;
+    }
+
+    @Override
+    public void execute() {
+        light.on();
+    }
+}
+
+class LightOffCommand implements Command {
+    private Light light;
+
+    public LightOffCommand(Light light) {
+        this.light = light;
+    }
+
+    @Override
+    public void execute() {
+        light.off();
+    }
+}
+
+class CeilingFanOnCommand implements Command {
+    private CeilingFan fan;
+
+    public CeilingFanOnCommand(CeilingFan fan) {
+        this.fan = fan;
+    }
+
+    @Override
+    public void execute() {
+        fan.high();
+    }
+}
+
+class CeilingFanOffCommand implements Command {
+    private CeilingFan fan;
+
+    public CeilingFanOffCommand(CeilingFan fan) {
+        this.fan = fan;
+    }
+
+    @Override
+    public void execute() {
+        fan.off();
+    }
+}
+
+// Null Object Command (avoids null checks for unassigned remote slots)
+class NoCommand implements Command {
+    @Override
+    public void execute() {
+        System.out.println("No command assigned to this button.");
+    }
+}
+
+// 5. Invoker Class: Remote Control
+class RemoteControl {
+    private Command[] onCommands;
+    private Command[] offCommands;
+
+    public RemoteControl() {
+        onCommands = new Command[2];
+        offCommands = new Command[2];
+
+        Command noCommand = new NoCommand();
+        for (int i = 0; i < 2; i++) {
+            onCommands[i] = noCommand;
+            offCommands[i] = noCommand;
+        }
+    }
+
+    public void setCommand(int slot, Command onCommand, Command offCommand) {
+        onCommands[slot] = onCommand;
+        offCommands[slot] = offCommand;
+    }
+
+    public void onButtonWasPushed(int slot) {
+        onCommands[slot].execute();
+    }
+
+    public void offButtonWasPushed(int slot) {
+        offCommands[slot].execute();
+    }
+}
+
+// 6. Client / Driver Class
+public class RemoteControlTest {
+    public static void main(String[] args) {
+        // Create Invoker
+        RemoteControl remote = new RemoteControl();
+
+        // Create Receivers
+        Light livingRoomLight = new Light("Living Room");
+        CeilingFan bedroomFan = new CeilingFan("Bedroom");
+
+        // Create Command objects bound to Receivers
+        LightOnCommand livingRoomLightOn = new LightOnCommand(livingRoomLight);
+        LightOffCommand livingRoomLightOff = new LightOffCommand(livingRoomLight);
+        CeilingFanOnCommand bedroomFanOn = new CeilingFanOnCommand(bedroomFan);
+        CeilingFanOffCommand bedroomFanOff = new CeilingFanOffCommand(bedroomFan);
+
+        // Load commands into remote slots
+        remote.setCommand(0, livingRoomLightOn, livingRoomLightOff);
+        remote.setCommand(1, bedroomFanOn, bedroomFanOff);
+
+        // Simulate pressing remote buttons
+        System.out.println("--- Testing Remote Control ---");
+        remote.onButtonWasPushed(0);
+        remote.offButtonWasPushed(0);
+        remote.onButtonWasPushed(1);
+        remote.offButtonWasPushed(1);
+    }
+}
+
+
+Expected Output
+
+--- Testing Remote Control ---
+Living Room Light is ON
+Living Room Light is OFF
+Bedroom Ceiling Fan is ON (High Speed)
+Bedroom Ceiling Fan is OFF
+
+
+Q.2 Write a program to get temperature notification using Arduino.
+
+
+
+Circuit Connections (Arduino Uno)
+
+• LM35 Pin 1 (VCC / Left pin, flat face towards you) → 5V
+• LM35 Pin 2 (Vout / Middle pin) → Analog Pin A0
+• LM35 Pin 3 (GND / Right pin) → GND
+• LED / Buzzer (+) → Digital Pin 13 (through a 220Ω resistor for LED)
+• LED / Buzzer (-) → GND
+
+Arduino Code (Temperature_Notification.ino)
+
+// Define pins for LM35 Temperature Sensor and Notification LED/Buzzer
+const int tempPin = A0;     // Analog pin connected to LM35 Vout
+const int alertPin = 13;    // Digital pin for LED / Buzzer notification
+const float threshold = 30.0; // Temperature threshold in Celsius for alert
+
+void setup() {
+  pinMode(alertPin, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Temperature Monitoring & Notification System Started...");
+}
+
+void loop() {
+  // 1. Read raw analog value (0 to 1023) from LM35
+  int rawValue = analogRead(tempPin);
+
+  // 2. Convert raw value to voltage in millivolts (5000 mV = 5V reference)
+  float milliVolts = (rawValue / 1024.0) * 5000.0;
+
+  // 3. LM35 outputs 10 mV per 1°C
+  float temperatureC = milliVolts / 10.0;
+
+  // 4. Print current temperature to Serial Monitor
+  Serial.print("Current Temperature: ");
+  Serial.print(temperatureC);
+  Serial.println(" °C");
+
+  // 5. Check threshold and trigger notification
+  if (temperatureC > threshold) {
+    Serial.println("NOTIFICATION: High Temperature Alert! Threshold exceeded!");
+    digitalWrite(alertPin, HIGH); // Turn ON LED / Buzzer
+  } else {
+    digitalWrite(alertPin, LOW);  // Keep LED / Buzzer OFF
+  }
+
+  delay(1000); // Wait 1 second before next reading
+}
+
+
+Expected Serial Monitor Output
+
+Temperature Monitoring & Notification System Started...
+Current Temperature: 27.34 °C
+Current Temperature: 28.81 °C
+Current Temperature: 32.23 °C
+NOTIFICATION: High Temperature Alert! Threshold exceeded!
+
