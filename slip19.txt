@@ -1,0 +1,193 @@
+SLIP 19
+
+
+Q.1 Write a Java Program to implement Factory method for Pizza Store with createPizza(), orederPizza(), prepare(), Bake(), cut(), box(). Use this to create variety of pizza’s like NyStyleCheesePizza, ChicagoStyleCheesePizza etc.
+
+
+Complete Java Program (PizzaFactoryMethodTest.java)
+
+
+// 1. Abstract Product Class
+abstract class Pizza {
+    protected String name;
+
+    public void prepare() {
+        System.out.println("Preparing " + name);
+    }
+
+    public void bake() {
+        System.out.println("Baking " + name + " for 25 minutes at 350°F");
+    }
+
+    public void cut() {
+        System.out.println("Cutting " + name + " into diagonal slices");
+    }
+
+    public void box() {
+        System.out.println("Placing " + name + " in official PizzaStore box");
+    }
+
+    public String getName() {
+        return name;
+    }
+}
+
+// 2. Concrete Product Classes (NY Style)
+class NYStyleCheesePizza extends Pizza {
+    public NYStyleCheesePizza() {
+        name = "NY Style Sauce and Cheese Pizza";
+    }
+}
+
+class NYStyleVeggiePizza extends Pizza {
+    public NYStyleVeggiePizza() {
+        name = "NY Style Veggie Pizza";
+    }
+}
+
+// 3. Concrete Product Classes (Chicago Style)
+class ChicagoStyleCheesePizza extends Pizza {
+    public ChicagoStyleCheesePizza() {
+        name = "Chicago Style Deep Dish Cheese Pizza";
+    }
+
+    @Override
+    public void cut() {
+        System.out.println("Cutting " + name + " into square slices");
+    }
+}
+
+class ChicagoStyleVeggiePizza extends Pizza {
+    public ChicagoStyleVeggiePizza() {
+        name = "Chicago Style Deep Dish Veggie Pizza";
+    }
+
+    @Override
+    public void cut() {
+        System.out.println("Cutting " + name + " into square slices");
+    }
+}
+
+// 4. Abstract Creator Class
+abstract class PizzaStore {
+
+    public Pizza orderPizza(String type) {
+        Pizza pizza = createPizza(type);
+
+        if (pizza != null) {
+            pizza.prepare();
+            pizza.bake();
+            pizza.cut();
+            pizza.box();
+        } else {
+            System.out.println("Sorry, requested pizza type is not available.");
+        }
+
+        return pizza;
+    }
+
+    // Factory Method implemented by concrete store subclasses
+    protected abstract Pizza createPizza(String type);
+}
+
+// 5. Concrete Creator Classes
+class NYPizzaStore extends PizzaStore {
+    @Override
+    protected Pizza createPizza(String type) {
+        if (type.equalsIgnoreCase("cheese")) {
+            return new NYStyleCheesePizza();
+        } else if (type.equalsIgnoreCase("veggie")) {
+            return new NYStyleVeggiePizza();
+        }
+        return null;
+    }
+}
+
+class ChicagoPizzaStore extends PizzaStore {
+    @Override
+    protected Pizza createPizza(String type) {
+        if (type.equalsIgnoreCase("cheese")) {
+            return new ChicagoStyleCheesePizza();
+        } else if (type.equalsIgnoreCase("veggie")) {
+            return new ChicagoStyleVeggiePizza();
+        }
+        return null;
+    }
+}
+
+// 6. Main Driver Class
+public class PizzaFactoryMethodTest {
+    public static void main(String[] args) {
+        PizzaStore nyStore = new NYPizzaStore();
+        PizzaStore chicagoStore = new ChicagoPizzaStore();
+
+        System.out.println("--- Ordering NY Style Cheese Pizza ---");
+        Pizza nyPizza = nyStore.orderPizza("cheese");
+        System.out.println("Customer received: " + nyPizza.getName() + "\n");
+
+        System.out.println("--- Ordering Chicago Style Cheese Pizza ---");
+        Pizza chicagoPizza = chicagoStore.orderPizza("cheese");
+        System.out.println("Customer received: " + chicagoPizza.getName());
+    }
+}
+
+
+
+Expected Output
+
+
+--- Ordering NY Style Cheese Pizza ---
+Preparing NY Style Sauce and Cheese Pizza
+Baking NY Style Sauce and Cheese Pizza for 25 minutes at 350°F
+Cutting NY Style Sauce and Cheese Pizza into diagonal slices
+Placing NY Style Sauce and Cheese Pizza in official PizzaStore box
+Customer received: NY Style Sauce and Cheese Pizza
+
+--- Ordering Chicago Style Cheese Pizza ---
+Preparing Chicago Style Deep Dish Cheese Pizza
+Baking Chicago Style Deep Dish Cheese Pizza for 25 minutes at 350°F
+Cutting Chicago Style Deep Dish Cheese Pizza into square slices
+Placing Chicago Style Deep Dish Cheese Pizza in official PizzaStore box
+Customer received: Chicago Style Deep Dish Cheese Pizza
+
+
+
+Q.2 Start Raspberry Pi and Execute various Linux commands in command terminal window: ls, cd, touch, mv, rm, man, mkdir, rmdir, tar, gzip, cat, more, less, ps, sudo, cron, chown, chgrp, pingetc. 
+
+
+All-in-One Terminal Demo Script (Quick Execution in Lab)
+
+# 1. Create folder, navigate, create & rename files
+mkdir sppu_iot
+cd sppu_iot
+touch file1.txt file2.txt
+ls -l
+mv file1.txt notes.txt
+rm file2.txt
+
+# 2. Write and inspect file content
+echo "S.Y.M.Sc Computer Science IoT Practical" > notes.txt
+cat notes.txt
+more notes.txt
+less notes.txt
+man touch
+
+# 3. Archive and compress
+tar -cvf notes.tar notes.txt
+gzip notes.tar
+ls -l
+gunzip notes.tar.gz
+tar -xvf notes.tar
+
+# 4. Ownership, processes, cron & network test
+sudo chown pi notes.txt
+sudo chgrp pi notes.txt
+ls -l notes.txt
+ps
+crontab -l
+ping -c 3 google.com
+
+# 5. Cleanup
+cd ..
+rm -rf sppu_iot
+
